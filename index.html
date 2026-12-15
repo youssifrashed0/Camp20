@@ -76,6 +76,14 @@ li.wrapc{padding:0;border:0;background:none;gap:6px}
 .bar i{background:linear-gradient(90deg,var(--gold),#ff7a9c)}
 #tz{border-radius:50%;width:190px;aspect-ratio:1;align-self:center;border:6px solid var(--gold);background:radial-gradient(#242c63,#10152f);box-shadow:0 0 30px #ffb52e55}
 #tz:active{transform:scale(.95)}
+#problem{position:sticky;top:8px;z-index:9;background:#5a1630;border:2px solid #ff7a9c;border-radius:14px;padding:12px 14px;font-weight:700;overflow-wrap:anywhere}
+select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 10px}
+.next{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.next b,#clock{font:700 2.4rem "Reem Kufi",sans-serif;color:var(--lite);font-variant-numeric:tabular-nums}
+.times{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center}.times div{border:1px solid var(--line);border-radius:14px;padding:6px 0;min-width:0;font-size:.9rem}.times .nx{background:var(--gold);border-color:var(--gold);color:#241600;font-weight:700}.times b{display:block}
+.got{margin:0;background:var(--goodbg);border:1px solid var(--good);border-radius:14px;padding:10px 12px;font-weight:700}
+#chart svg{width:100%;height:auto;display:block}.k1{color:var(--gold)}.k2{color:#8f9bff}
+.dz{width:100%;display:block;text-align:start;margin-top:8px;padding:14px;border-radius:16px;background:#0e1330}.dz p{margin:0;font-size:1.15rem;line-height:2.1}.dz small{display:block;color:var(--lite);font-weight:700}.dz.done{background:var(--goodbg);border-color:var(--good)}
+.focus{text-align:center}#clock{font-size:3.6rem}.focus .wrapf{justify-content:center}
 </style>
 </head>
 <body>
@@ -86,6 +94,7 @@ li.wrapc{padding:0;border:0;background:none;gap:6px}
   <svg class="land" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40Q80 12 170 36T400 24V60H0Z" fill="#0a0e28" opacity=".6"/><path d="M258 52l26-34 26 34z" fill="#ffb52e"/><path d="M276 52l8-18 8 18z" fill="#3a2100"/><path d="M0 52Q200 40 400 52V60H0Z" fill="#0a0e28"/></svg>
 </header>
 <p class="mute" id="status" role="status">جاري التحميل…</p>
+<div id="problem" role="alert" hidden></div>
 
 <section class="card" id="login" hidden>
   <h2>تسجيل الدخول</h2>
@@ -95,8 +104,13 @@ li.wrapc{padding:0;border:0;background:none;gap:6px}
 <main id="app" hidden>
 <div class="page" data-page="home">
   <p class="cheer" id="cheer"></p>
+  <section class="card"><div class="hrow"><h2>مواقيت الصلاة</h2><select id="city" aria-label="المدينة"></select></div>
+    <div class="next"><span id="nextName"></span><b id="nextIn" dir="ltr"></b></div><div class="times" id="times"></div>
+    <p class="mute">مواقيت محسوبة بطريقة الهيئة المصرية، وممكن تفرق دقيقة أو اتنين عن الأذان.</p></section>
+  <section class="card"><h2>شجّع صاحبك</h2><p class="got" id="got" hidden></p><div class="wrapf" id="nudges"></div><p class="mute" id="sent" role="status"></p></section>
   <section class="card"><div class="stats"><div><b id="sFull">0</b>أيام كاملة</div><div><b id="sStreak">0</b>أيام متتالية</div><div><b id="sPray">0</b>صلاة مسجلة</div></div></section>
   <section class="card"><h2>النهارده بينكم</h2><div class="two" id="versus"></div></section>
+  <section class="card"><h2>سباق العشرين يوم</h2><div id="chart"></div><p class="mute"><span class="k1">■</span> إنت &nbsp; <span class="k2">■</span> صاحبك</p></section>
   <section class="card"><h2>طريق الفوانيس</h2><div class="lamps" id="lamps"></div></section>
   <details class="card"><summary>الإعدادات</summary>
     <label>اسمك<input type="text" id="myName" maxlength="30"></label>
@@ -110,11 +124,13 @@ li.wrapc{padding:0;border:0;background:none;gap:6px}
   <div class="days"></div>
   <section class="card"><div class="hrow"><h2>الصلوات</h2><b class="pill" id="pCount"></b></div><ul id="prayers"></ul></section>
   <section class="card"><div class="hrow"><h2>الأذكار والورد</h2><b class="pill" id="aCount"></b></div><ul id="adhkar"></ul></section>
+  <section class="card"><h2>اقرأ أذكارك</h2><p class="mute">دوس على الذكر كل مرة تقوله. لما تخلّص المجموعة بتتعلّم لوحدها.</p><div class="wrapf" id="dtabs"></div><div class="bar"><i id="dBar"></i></div><div id="dlist"></div></section>
   <section class="card"><h2>السبحة</h2><button id="tz"><span id="zk"></span><b id="zc">0</b><small id="zr" class="mute"></small></button><div class="wrapf" id="zpick"></div></section>
 </div>
 
 <div class="page" data-page="tasks" hidden>
   <div class="days"></div>
+  <section class="card focus"><h2>مؤقّت التركيز</h2><b id="clock" dir="ltr">25:00</b><div class="wrapf" id="mins"></div><button class="main" id="go">ابدأ التركيز</button></section>
   <section class="card"><h2>مهام اليوم</h2>
     <form data-add="day"><input type="text" maxlength="200" placeholder="اكتب مهمة لازم تخلص" aria-label="مهمة جديدة"><button class="main">أضف</button></form>
     <div class="bar"><i id="tBar"></i></div><p class="mute" id="tText"></p><ul id="tasks"></ul></section>
@@ -149,7 +165,14 @@ const AD=[["sabah","أذكار الصباح"],["masaa","أذكار المساء"
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 let docs={},me=null,day=0,backend,lastFull=null,ready=false;
 const status=t=>{$("status").textContent=t||"";$("status").hidden=!t};
-const fail=e=>{console.error(e);status(e&&e.code==="permission-denied"?"مفيش صلاحية. اتأكد إن إيميلك مكتوب في قواعد Firestore.":"حصلت مشكلة في الحفظ أو التحميل. اتأكد من النت وحدّث الصفحة.")};
+let lastError="",myEmail="",slow=0;
+const problem=t=>{$("problem").textContent=t||"";$("problem").hidden=!t};
+const fail=e=>{console.error(e);const c=(e&&e.code)||"unknown";
+ lastError=c==="permission-denied"?"Firebase رافض الدخول على البيانات. افتح Firestore ثم Rules والصق القواعد الجديدة ودوس Publish.":
+ c==="not-found"||c==="failed-precondition"?"قاعدة البيانات Firestore لسه ما اتعملتش. افتح Firebase ثم Firestore Database ثم Create database.":
+ "مش قادر أوصل لقاعدة البيانات. اتأكد من النت ومن إنك عملت Firestore Database.";
+ lastError+=" (الخطأ: "+c+(myEmail?"، الحساب: "+myEmail:"")+")";status("");problem(lastError)};
+const why=()=>{problem(lastError||"لسه بنحمّل البيانات، استنى ثواني وجرّب تاني.");$("problem").scrollIntoView({block:"nearest"})};
 
 /* ---- التخزين ---- */
 function merge(a,b){const o={...a};for(const k in b){const v=b[k];o[k]=v&&typeof v==="object"?merge(o[k]||{},v):v}return o}
@@ -170,11 +193,12 @@ async function cloud(){
  const put=(path,s)=>{if(s.exists)docs[path]=s.data({serverTimestamps:"estimate"});else delete docs[path]};
  const col=(path,after)=>subs.push(fs.collection(path).onSnapshot({includeMetadataChanges:true},q=>{q.docChanges().forEach(c=>{const p=path+"/"+c.doc.id;if(c.type==="removed")delete docs[p];else put(p,c.doc)});after&&after(q);render()},fail));
  let made=false,gotUsers=false,gotCfg=false;
- const done=()=>{if(gotUsers&&gotCfg){ready=true;status("");render()}};
+ const done=()=>{if(gotUsers&&gotCfg){ready=true;lastError="";clearTimeout(slow);problem("");status("");render()}};
  auth.onAuthStateChanged(u=>{
   subs.forEach(f=>f());subs=[];watched=new Set();docs={};ready=false;made=false;gotUsers=false;gotCfg=false;me=u?u.uid:null;day=0;
-  if(!u){show(false);status("");return}
-  status("جاري تحميل بياناتكم…");show(true);
+  if(!u){clearTimeout(slow);problem("");show(false);status("");return}
+  status("جاري تحميل بياناتكم…");show(true);myEmail=u.email;lastError="";problem("");clearTimeout(slow);
+  slow=setTimeout(()=>{if(!ready&&!lastError)fail({code:"timeout"})},12000);
   subs.push(fs.doc("camp/config").onSnapshot({includeMetadataChanges:true},s=>{put("camp/config",s);if(!s.metadata.fromCache&&!gotCfg){gotCfg=true;day=0;done()}render()},fail));
   col("users",q=>{q.docs.forEach(d=>{if(!watched.has(d.id)){watched.add(d.id);col("users/"+d.id+"/days");col("users/"+d.id+"/tasks")}});
    if(!q.metadata.fromCache){gotUsers=true;done();if(!made&&!q.docs.some(d=>d.id===me)){made=true;backend.set("users/"+me,{name:u.email.split("@")[0]})}}});
@@ -210,7 +234,7 @@ function check(text,val,fn,key,icon){const b=el("button",null,"chk"+(val?" on":"
  b.append(el("span",text));if(val&&time(val))b.append(el("small",time(val)));
  if(fn)b.onclick=()=>{popped=val?null:key;if(!val&&navigator.vibrate)navigator.vibrate(30);fn(!val);popped=null;if(key)document.querySelector('[data-k="'+key+'"]')?.focus({preventScroll:true})};return b}
 function row(text,val,fn,key,icon){const li=el("li",null,"wrapc");li.append(check(text,val,fn,key,icon));return li}
-function mine(t){const open=day<=today(),li=row(t.text,t.done,ready&&(t.done||open)?v=>{pin();backend.set(t.path,{done:v?backend.now():0})}:null,t.path);
+function mine(t){const open=day<=today(),li=row(t.text,t.done,!ready?why:t.done||open?v=>{problem("");pin();backend.set(t.path,{done:v?backend.now():0})}:()=>problem("اليوم ده لسه ما جاش."),t.path);
  li.append(btn("حذف",e=>{const b=e.currentTarget;if(b.dataset.sure)backend.del(t.path);else{b.dataset.sure=1;b.textContent="متأكد؟"}}));return li}
 function party(){for(let i=0;i<70;i++){const s=el("i",null,"spark");s.style.left=Math.random()*100+"vw";s.style.background=["#ffb52e","#4fd6a6","#8f9bff","#ff7a9c"][i%4];s.style.animationDelay=Math.random()*.6+"s";document.body.append(s);setTimeout(()=>s.remove(),3200)}}
 const PAGES=["home","worship","tasks","friend"];
@@ -234,7 +258,7 @@ function render(){
  $("versus").replaceChildren(...[me,o].map(u=>{const box=el("div"),sc=u?score(u,cur()):0,bar=el("div",null,"bar"),i=el("i");i.style.width=sc+"%";bar.append(i);box.append(el("b",u?name(u):"صاحبك لسه مدخلش"),el("p",sc+"%","mute"),bar);return box}));
  $("lamps").replaceChildren(...Array.from({length:20},(_,i)=>{const d=i+1,sc=score(me,d),b=btn(String(d),()=>{day=d;lastFull=null;location.hash="worship";render()},(sc===100?"full ":"")+(d===t?"today":""));b.append(el("small",sc?sc+"%":"·"));return b}));
  document.querySelectorAll(".days").forEach(e=>{const go=n=>{day=n;lastFull=null;render()},a=btn("اليوم السابق",()=>go(day-1)),b=btn("اليوم التالي",()=>go(day+1));a.disabled=day<=1;b.disabled=day>=20;e.replaceChildren(a,el("b","يوم "+day+(day===t?" (النهارده)":"")),b)});
- const mark=(g,k)=>open?v=>{pin();backend.set("users/"+me+"/days/"+day,{[g]:{[k]:v?backend.now():0}})}:null;
+ const mark=(g,k)=>!ready?why:day<=t?v=>{pin();backend.set("users/"+me+"/days/"+day,{[g]:{[k]:v?backend.now():0}})}:()=>problem("اليوم ده لسه ما جاش.");
  $("pCount").textContent=PR.filter(([k])=>s.p[k]).length+" من 5";$("aCount").textContent=AD.filter(([k])=>s.a[k]).length+" من 5";
  $("prayers").replaceChildren(...PR.map(([k,n])=>row(n,s.p[k],mark("p",k),"p"+k,ICON[k])));
  $("adhkar").replaceChildren(...AD.map(([k,n])=>row(n,s.a[k],mark("a",k),"a"+k,ICON[k])));
@@ -247,10 +271,11 @@ function render(){
  $("fSum").textContent="إنجازه "+fs+"% · "+(reached?"وصل لحد يوم "+reached:"لسه ما سجّلش حاجة");$("fBar").style.width=fs+"%";
  $("fWorship").replaceChildren(...PR.map(([k,n])=>row(n,f.p[k],null,null,ICON[k])),...AD.map(([k,n])=>row(n,f.a[k],null,null,ICON[k])));
  $("fTasks").replaceChildren(...(ft.length?ft.map(x=>row(x.text,x.done)):[empty("ما كتبش مهام لليوم ده.")]));
+ social();
  for(const[id,v]of[["myName",name(me)],["start",cfg().start]]){const e=$(id);if(document.activeElement!==e&&!e.dataset.dirty)e.value=v}
 }
 addEventListener("hashchange",()=>{render();scrollTo(0,0)});
-document.querySelectorAll("form[data-add]").forEach(f=>f.onsubmit=e=>{e.preventDefault();const i=f.querySelector("input"),text=i.value.trim();if(!text||!ready)return;
+document.querySelectorAll("form[data-add]").forEach(f=>f.onsubmit=e=>{e.preventDefault();const i=f.querySelector("input"),text=i.value.trim();if(!text)return;if(!ready)return why();
  pin();backend.set("users/"+me+"/tasks/"+backend.id(),{text,day,done:0,at:Date.now()});i.value=""});
 ["myName","start"].forEach(id=>$(id).oninput=()=>$(id).dataset.dirty=1);
 $("save").onclick=()=>{if(!ready)return;day=0;backend.set("users/"+me,{name:$("myName").value.trim()||"أنا"});backend.set("camp/config",{start:$("start").value||cfg().start});delete $("myName").dataset.dirty;delete $("start").dataset.dirty;day=cur();render()};
@@ -258,6 +283,60 @@ const Z=["سبحان الله","الحمد لله","لا إله إلا الله"
 const zr=()=>{$("zk").textContent=Z[zi];$("zc").textContent=zc[zi];$("zr").textContent="دورات ٣٣: "+Math.floor(zc[zi]/33)};
 $("tz").onclick=()=>{zc[zi]++;if(zc[zi]%33===0&&navigator.vibrate)navigator.vibrate(120);zr()};
 $("zpick").append(...Z.map((z,i)=>btn(z,()=>{zi=i;zr()})));zr();
+
+/* ---- مواقيت الصلاة ---- */
+const CITIES={"القاهرة":[30.04,31.24],"الجيزة":[30.01,31.21],"الإسكندرية":[31.20,29.92],"بنها":[30.46,31.18],"طنطا":[30.79,31.00],"المنصورة":[31.04,31.38],"الزقازيق":[30.59,31.50],"شبين الكوم":[30.55,31.01],"دمنهور":[31.03,30.47],"كفر الشيخ":[31.11,30.94],"دمياط":[31.42,31.81],"بورسعيد":[31.27,32.30],"الإسماعيلية":[30.60,32.27],"السويس":[29.97,32.55],"الفيوم":[29.31,30.84],"بني سويف":[29.07,31.10],"المنيا":[28.09,30.76],"أسيوط":[27.18,31.18],"سوهاج":[26.56,31.69],"قنا":[26.16,32.72],"الأقصر":[25.69,32.64],"أسوان":[24.09,32.90]};
+const pref=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+let city=CITIES[pref("city")]?pref("city"):"القاهرة";
+function times(date,[lat,lng]){const r=Math.PI/180,noonUTC=Date.UTC(date.getFullYear(),date.getMonth(),date.getDate(),12),n=noonUTC/864e5+2440587.5-2451545;
+ const g=(357.529+.98560028*n)*r,q=280.459+.98564736*n,L=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*r,e=(23.439-.00000036*n)*r;
+ const dec=Math.asin(Math.sin(e)*Math.sin(L)),ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L))/r/15;
+ const eqt=((q/15-ra)%24+36)%24-12,noon=12-eqt-lng/15;
+ const ha=alt=>Math.acos((Math.sin(alt*r)-Math.sin(lat*r)*Math.sin(dec))/(Math.cos(lat*r)*Math.cos(dec)))/r/15;
+ const asr=Math.atan(1/(1+Math.tan(Math.abs(lat*r-dec))))/r,at=h=>new Date(noonUTC+(h-12)*36e5);
+ return[["الفجر",at(noon-ha(-19.5))],["الظهر",at(noon)],["العصر",at(noon+ha(asr))],["المغرب",at(noon+ha(-.833))],["العشاء",at(noon+ha(-17.5))]]}
+const hm=d=>d.toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"}).replace(/\s*[صم]$/,"");
+function tick(){const now=new Date(),list=times(now,CITIES[city]);let nx=list.find(x=>x[1]>now);
+ if(!nx)nx=times(new Date(Date.now()+864e5),CITIES[city])[0];
+ $("times").replaceChildren(...list.map(([n,d])=>{const b=el("div",n,n===nx[0]?"nx":"");b.append(el("b",hm(d)));return b}));
+ const sec=Math.floor((nx[1]-now)/1000),p=v=>String(v).padStart(2,"0");
+ $("nextName").textContent="فاضل على "+nx[0];$("nextIn").textContent=p(sec/3600|0)+":"+p((sec/60|0)%60)+":"+p(sec%60)}
+$("city").append(...Object.keys(CITIES).map(c=>el("option",c)));$("city").value=city;
+$("city").onchange=()=>{city=$("city").value;pref("city",city);tick()};tick();setInterval(tick,1000);
+
+/* ---- الأذكار ---- */
+const common=[["اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك علي، وأبوء بذنبي فاغفر لي، فإنه لا يغفر الذنوب إلا أنت",1],["بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم",3],["رضيت بالله ربًا، وبالإسلام دينًا، وبمحمد صلى الله عليه وسلم نبيًا",3],["سبحان الله وبحمده",100]];
+const DZ={sabah:[["اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت، وإليك النشور",1],...common],
+ masaa:[["اللهم بك أمسينا، وبك أصبحنا، وبك نحيا، وبك نموت، وإليك المصير",1],...common,["أعوذ بكلمات الله التامات من شر ما خلق",3]],
+ salah:[["أستغفر الله",3],["اللهم أنت السلام ومنك السلام، تباركت يا ذا الجلال والإكرام",1],["سبحان الله",33],["الحمد لله",33],["الله أكبر",33],["لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير",1]],
+ nawm:[["باسمك اللهم أموت وأحيا",1],["اللهم قني عذابك يوم تبعث عبادك",3],["سبحان الله",33],["الحمد لله",33],["الله أكبر",34]]};
+let dk=new Date().getHours()<14?"sabah":"masaa",counts={};
+try{const x=JSON.parse(pref("dz"));if(x&&x.d===iso(new Date()))counts=x.c}catch(e){}
+function drawDz(){const items=DZ[dk],c=i=>counts[dk+i]||0;
+ $("dtabs").replaceChildren(...AD.slice(0,4).map(([k,n])=>btn(n,()=>{dk=k;drawDz()},k===dk?"main":"")));
+ $("dBar").style.width=100*items.filter((x,i)=>c(i)>=x[1]).length/items.length+"%";
+ $("dlist").replaceChildren(...items.map(([t,max],i)=>{const b=btn(null,()=>{if(c(i)>=max)return;counts[dk+i]=c(i)+1;pref("dz",JSON.stringify({d:iso(new Date()),c:counts}));
+   if(navigator.vibrate)navigator.vibrate(c(i)>=max?90:15);drawDz();
+   if(items.every((x,j)=>c(j)>=x[1])){if(!ready)return why();if(today()>=1&&today()<=20){pin();backend.set("users/"+me+"/days/"+today(),{a:{[dk]:backend.now()}})}party()}},"dz"+(c(i)>=max?" done":""));
+  b.append(el("p",t),el("small",c(i)>=max?"✓ تم":c(i)+" من "+max));return b}))}
+drawDz();
+
+/* ---- التشجيع والسباق ---- */
+const NUDGES=["يلا بينا على الصلاة 🕌","شد حيلك، إنت قدها 💪","فكّرتك بأذكارك 📿","خلّص مهامك وأنا مستنيك 📚","ما شاء الله عليك 🌟"];
+$("nudges").append(...NUDGES.map(t=>btn(t,()=>{if(!ready)return why();backend.set("users/"+me,{msg:{text:t,at:backend.now()}});$("sent").textContent="اتبعتت لصاحبك"})));
+function social(){const o=other(),m=o&&(docs["users/"+o]||{}).msg;$("got").hidden=!m;if(m)$("got").textContent=name(o)+": "+m.text+(time(m.at)?" · "+time(m.at):"");
+ let bars="";for(let d=1;d<=20;d++){const x=400-d*20;[[me,"#ffb52e",10],[o,"#8f9bff",2]].forEach(([u,col,dx])=>{const v=u?score(u,d):0,h=Math.max(2,v);bars+=`<rect x="${x+dx}" y="${104-h}" width="7" height="${h}" rx="2" fill="${v?col:"#27305a"}"/>`});
+  if(d===1||d%5===0)bars+=`<text x="${x+10}" y="118" text-anchor="middle" font-size="10" fill="#9aa3c7">${d}</text>`}
+ $("chart").innerHTML='<svg viewBox="0 0 400 122" role="img" aria-label="مقارنة إنجاز كل يوم">'+bars+'</svg>'}
+
+/* ---- مؤقت التركيز ---- */
+let len=25,end=0,timer=0;
+const clock=sec=>$("clock").textContent=String(sec/60|0).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");
+function stop(){clearInterval(timer);timer=0;$("go").textContent="ابدأ التركيز";clock(len*60)}
+$("mins").append(...[15,25,45,60].map(m=>btn(m+" دقيقة",()=>{len=m;stop()})));
+$("go").onclick=()=>{if(timer)return stop();end=Date.now()+len*6e4;$("go").textContent="إيقاف";
+ timer=setInterval(()=>{const left=Math.max(0,Math.round((end-Date.now())/1000));clock(left);if(!left){stop();party();if(navigator.vibrate)navigator.vibrate([200,100,200])}},500)};
+
 try{backend=FIREBASE_CONFIG?await cloud():demo();$("out").hidden=!FIREBASE_CONFIG;backend.start()}
 catch(e){console.error(e);status("مقدرناش نحمّل Firebase. اتأكد من النت ومن الإعدادات.")}
 })();
